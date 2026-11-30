@@ -16,6 +16,7 @@ import com.bcsystems.bonds.repository.PersonaRepository;
 import com.bcsystems.bonds.repository.RolRepository;
 import com.bcsystems.bonds.service.AuditoriaService;
 import com.bcsystems.bonds.service.PersonaService;
+import com.bcsystems.bonds.service.HorarioLaboralService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
@@ -27,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.math.BigDecimal;
 
 @Service
 public class PersonaServiceImpl implements PersonaService {
@@ -37,19 +39,22 @@ public class PersonaServiceImpl implements PersonaService {
     private final RolRepository rolRepository;
     private final PermisoRepository permisoRepository;
     private final PermisoAdicionalRepository permisoAdicionalRepository;
+    private final HorarioLaboralService horarioLaboralService;
 
     public PersonaServiceImpl(PersonaRepository personaRepository,
                                PasswordEncoder passwordEncoder,
                                AuditoriaService auditoriaService,
                                RolRepository rolRepository,
                                PermisoRepository permisoRepository,
-                               PermisoAdicionalRepository permisoAdicionalRepository) {
+                               PermisoAdicionalRepository permisoAdicionalRepository,
+                               HorarioLaboralService horarioLaboralService) {
         this.personaRepository = personaRepository;
         this.passwordEncoder = passwordEncoder;
         this.auditoriaService = auditoriaService;
         this.rolRepository = rolRepository;
         this.permisoRepository = permisoRepository;
         this.permisoAdicionalRepository = permisoAdicionalRepository;
+        this.horarioLaboralService = horarioLaboralService;
     }
 
     @Override
@@ -90,6 +95,8 @@ public class PersonaServiceImpl implements PersonaService {
                 .password(request.password() != null ? passwordEncoder.encode(request.password()) : null)
                 .rol(rol)
                 .activa(request.activa() != null ? request.activa() : true)
+                .sueldoSemanal(request.sueldoSemanal())
+                .sueldoHora(BigDecimal.ZERO)
                 .build();
 
         persona = personaRepository.save(persona);
@@ -131,6 +138,8 @@ public class PersonaServiceImpl implements PersonaService {
             persona.setPassword(passwordEncoder.encode(request.password()));
         }
         if (request.activa() != null) persona.setActiva(request.activa());
+        if (request.sueldoSemanal() != null) persona.setSueldoSemanal(request.sueldoSemanal());
+        horarioLaboralService.recalcularAsignado(persona);
 
         personaRepository.save(persona);
 
@@ -197,6 +206,7 @@ public class PersonaServiceImpl implements PersonaService {
         }
 
         return new PersonaResponse(p.getIdPersona(), p.getNombre(), p.getApellido(), p.getTelefono(),
-                p.getUsuario(), rolResponse, p.getActiva(), p.getFechaRegistro(), permisosAdicionales);
+                p.getUsuario(), rolResponse, p.getActiva(), p.getFechaRegistro(), permisosAdicionales,
+                p.getSueldoSemanal(), p.getSueldoHora());
     }
 }

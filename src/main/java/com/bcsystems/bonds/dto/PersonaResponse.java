@@ -2,6 +2,7 @@ package com.bcsystems.bonds.dto;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.math.BigDecimal;
 
 public record PersonaResponse(
     Integer idPersona,
@@ -12,5 +13,7 @@ public record PersonaResponse(
     RolResponse rol,
     Boolean activa,
     LocalDateTime fechaRegistro,
-    List<Integer> permisosAdicionales
+    List<Integer> permisosAdicionales,
+    BigDecimal sueldoSemanal,
+    BigDecimal sueldoHora
 ) {}

@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import java.util.List;
+import java.math.BigDecimal;
 
 public record PersonaRequest(
     @NotBlank String nombre,
@@ -13,5 +14,6 @@ public record PersonaRequest(
     String password,
     @NotNull Integer idRol,
     List<Integer> permisosAdicionales,
-    Boolean activa
+    Boolean activa,
+    BigDecimal sueldoSemanal
 ) {}

@@ -1,0 +1,4 @@
+package com.bcsystems.bonds.repository;
+import com.bcsystems.bonds.domain.Deduccion; import com.bcsystems.bonds.domain.en.*; import org.springframework.data.jpa.repository.JpaRepository; import java.time.LocalDate; import java.util.*;
+public interface DeduccionRepository extends JpaRepository<Deduccion,Long>{ List<Deduccion> findByPersonaIdPersonaAndEstadoIn(Integer id,List<EstadoDeduccion> e); List<Deduccion> findByNominaIdNomina(Long id); List<Deduccion> findByPersonaIdPersona(Integer id); boolean existsByPrestamoParcialidadIdParcialidad(Long id); List<Deduccion> findByPrestamoParcialidadIdParcialidad(Long id); boolean existsByPersonaIdPersonaAndFechaAndTipo(Integer id,LocalDate f,TipoDeduccion t); List<Deduccion> findByDeduccionFijaIdDeduccionFijaAndPersonaIdPersonaAndPeriodoInicioAndPeriodoFin(Long f,Integer p,LocalDate i,LocalDate e); }
+

@@ -22,6 +22,8 @@ public interface VentaRepository extends JpaRepository<Venta, Integer> {
     List<Venta> findByCajaIdCajaAndEstadoInOrderByFechaDesc(Integer idCaja, List<EstadoVenta> estados);
     List<Venta> findByCajaIdCajaAndEstadoAndFechaBetweenOrderByFechaDesc(
             Integer idCaja, EstadoVenta estado, LocalDateTime inicio, LocalDateTime fin);
+    List<Venta> findByEstadoAndFechaBetweenOrderByFechaDesc(
+            EstadoVenta estado, LocalDateTime inicio, LocalDateTime fin);
     List<Venta> findByCajaIdCajaAndFechaBetweenOrderByFechaDesc(
             Integer idCaja, LocalDateTime inicio, LocalDateTime fin);
 

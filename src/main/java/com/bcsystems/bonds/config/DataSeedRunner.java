@@ -339,6 +339,20 @@ public class DataSeedRunner implements CommandLineRunner {
                 new String[]{"PERSONAS_EDITAR", "Editar Usuarios"},
                 new String[]{"PERSONAS_ELIMINAR", "Eliminar Usuarios"}
         ));
+        map.put("NOMINAS", List.of(
+                new String[]{"NOMINAS_VER", "Ver Nóminas"},
+                new String[]{"NOMINAS_CREAR", "Generar Nóminas"},
+                new String[]{"NOMINAS_REVISAR", "Revisar Nóminas"},
+                new String[]{"NOMINAS_CANCELAR", "Cancelar Nóminas"},
+                new String[]{"DEDUCCIONES_VER", "Ver Deducciones"},
+                new String[]{"DEDUCCIONES_CREAR", "Crear Deducciones"},
+                new String[]{"COMISIONES_VER", "Ver Comisiones"},
+                new String[]{"COMISIONES_CREAR", "Crear Comisiones"},
+                new String[]{"PRESTAMOS_VER", "Ver Préstamos"},
+                new String[]{"PRESTAMOS_CREAR", "Crear Préstamos"},
+                new String[]{"HORARIOS_VER", "Ver Horarios"},
+                new String[]{"HORARIOS_CREAR", "Crear Horarios"}
+        ));
         map.put("CAJAS", List.of(
                 new String[]{"CAJAS_VER", "Ver Cajas"},
                 new String[]{"CAJAS_CREAR", "Crear Cajas"},

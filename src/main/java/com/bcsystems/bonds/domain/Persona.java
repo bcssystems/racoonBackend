@@ -6,6 +6,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.envers.Audited;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -38,6 +39,12 @@ public class Persona {
 
     @Column(nullable = false)
     private Boolean activa;
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal sueldoSemanal;
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal sueldoHora;
 
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
