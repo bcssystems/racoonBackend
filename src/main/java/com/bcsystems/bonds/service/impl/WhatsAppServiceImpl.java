@@ -210,13 +210,16 @@ public class WhatsAppServiceImpl implements WhatsAppService {
     }
 
     @Override
-    @Scheduled(cron = "0 0 8 * * *", zone = "${wasender.time-zone:America/Mexico_City}")
+    // Revisa cada media hora para recuperar el itinerario si el servidor
+    // estaba apagado a las 08:00 o si el proveedor falló durante el primer intento.
+    @Scheduled(cron = "0 0,30 * * * *", zone = "${wasender.time-zone:America/Mexico_City}")
     @Async("messagingExecutor")
     @Transactional
     public void enviarItinerarios() {
         LocalDate hoy = LocalDate.now(ZoneId.of(timeZone));
         LocalDateTime limite = hoy.plusDays(1).atStartOfDay();
         int orden = 0;
+        int programados = 0;
         // Se usa la hora real de ejecución para que el intervalo funcione aunque
         // el servidor tenga una zona horaria distinta a la configurada para el cron.
         LocalDateTime base = LocalDateTime.now();
@@ -228,9 +231,11 @@ public class WhatsAppServiceImpl implements WhatsAppService {
                     programar(cobrador.getTelefono(), "ITINERARIO", referencia,
                             mensajeItinerario(cobrador, items, hoy), base.plusMinutes(orden * 2L));
                     orden++;
+                    programados++;
                 }
             }
         }
+        log.info("Revisión de itinerarios WhatsApp: fecha={}, programados={}", hoy, programados);
     }
 
     @Scheduled(fixedDelay = 10000)
