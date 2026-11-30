@@ -23,7 +23,7 @@ public interface VentaService {
     VentaResponse rechazarCancelacion(Integer id);
     VentaResponse ponerEnEspera(Integer id);
     VentaResponse reanudar(Integer id);
-    VentaResponse cancelarEspera(Integer id);
+    VentaResponse cancelarEspera(Integer id, String motivo);
     VentaResponse actualizarEspera(Integer id, VentaEsperaRequest request);
     List<VentaResponse> ventasEnEspera(Integer idCaja);
     List<VentaResponse> listarPorSucursal(Integer idSucursal);

@@ -115,8 +115,9 @@ public class VentaController {
 
     @PostMapping("/{id}/cancelar-espera")
     @PreAuthorize("hasAuthority('VENTAS_CREAR')")
-    public ResponseEntity<VentaResponse> cancelarEspera(@PathVariable Integer id) {
-        return ResponseEntity.ok(ventaService.cancelarEspera(id));
+    public ResponseEntity<VentaResponse> cancelarEspera(@PathVariable Integer id,
+                                                        @RequestBody(required = false) CancelarVentaRequest request) {
+        return ResponseEntity.ok(ventaService.cancelarEspera(id, request == null ? null : request.motivo()));
     }
 
     @PutMapping("/{id}/espera")

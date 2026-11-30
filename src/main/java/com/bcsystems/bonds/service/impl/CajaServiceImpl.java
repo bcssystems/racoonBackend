@@ -332,6 +332,16 @@ public class CajaServiceImpl implements CajaService {
         }
 
         Persona usuario = obtenerPersonaActual();
+        String motivo = movimiento.getMotivoCancelacion();
+        if (motivo == null || motivo.isBlank()) {
+            motivo = request == null ? null : request.motivo();
+            if (motivo == null || motivo.isBlank()) {
+                throw new InvalidEntryException("Debe indicar el motivo de cancelación");
+            }
+            movimiento.setMotivoCancelacion(motivo.trim());
+            movimiento.setSolicitanteCancelacion(usuario);
+            movimiento.setFechaSolicitudCancelacion(LocalDateTime.now());
+        }
         boolean puedeAutorizar = SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("CANCELACIONES_AUTORIZAR"));
         if (!puedeAutorizar) {

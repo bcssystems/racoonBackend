@@ -92,6 +92,7 @@ public class VentaServiceImpl implements VentaService {
             throw new InvalidEntryException("El cliente está en lista negra y no puede realizar compras a crédito");
         }
 
+        String folioCredito = generarFolioPagaré();
         Venta venta = Venta.builder()
                 .caja(caja)
                 .cliente(cliente)
@@ -102,7 +103,7 @@ public class VentaServiceImpl implements VentaService {
                 .descuento(request.descuento())
                 .total(request.total())
                 .nota(request.nota())
-                .folioPagare(generarFolioPagaré())
+                .folioPagare(folioCredito)
                 .estado(EstadoVenta.COMPLETADA)
                 .fecha(LocalDateTime.now())
                 .build();
@@ -283,7 +284,7 @@ public class VentaServiceImpl implements VentaService {
 
             Credito credito = Credito.builder()
                     .venta(venta)
-                    .folio(generarFolioPagaré())
+                    .folio(folioCredito)
                     .cliente(cliente)
                     .montoOriginal(montoOriginal)
                     .saldoPendiente(montoOriginal)
@@ -394,7 +395,7 @@ public class VentaServiceImpl implements VentaService {
             throw new InvalidEntryException("Debe indicar un motivo de cancelacion");
         }
         venta.setEstado(EstadoVenta.SOLICITADA_CANCELACION);
-        venta.setMotivoCancelacion(motivo);
+        venta.setMotivoCancelacion(motivo.trim());
         venta.setSolicitanteCancelacion(solicitante);
         venta.setFechaSolicitudCancelacion(LocalDateTime.now());
         venta = ventaRepository.save(venta);
@@ -484,6 +485,9 @@ public class VentaServiceImpl implements VentaService {
             venta.setMotivoCancelacion(motivo.trim());
             venta.setSolicitanteCancelacion(autorizador);
             venta.setFechaSolicitudCancelacion(LocalDateTime.now());
+        }
+        if (venta.getMotivoCancelacion() == null || venta.getMotivoCancelacion().isBlank()) {
+            throw new InvalidEntryException("La cancelación requiere un motivo");
         }
 
         venta.setEstado(EstadoVenta.CANCELADA);
@@ -737,14 +741,22 @@ public class VentaServiceImpl implements VentaService {
 
     @Override
     @Transactional
-    public VentaResponse cancelarEspera(Integer id) {
+    public VentaResponse cancelarEspera(Integer id, String motivo) {
         Venta venta = ventaRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Venta no encontrada"));
         if (venta.getEstado() != EstadoVenta.ESPERA) {
             throw new InvalidEntryException("La venta no está en espera");
         }
+        if (motivo == null || motivo.isBlank()) {
+            throw new InvalidEntryException("Debe indicar el motivo de cancelación");
+        }
         Persona usuario = obtenerPersonaActual();
         venta.setEstado(EstadoVenta.CANCELADA);
+        venta.setMotivoCancelacion(motivo.trim());
+        venta.setSolicitanteCancelacion(usuario);
+        venta.setAutorizadorCancelacion(usuario);
+        venta.setFechaSolicitudCancelacion(LocalDateTime.now());
+        venta.setFechaAutorizacionCancelacion(LocalDateTime.now());
         venta = ventaRepository.save(venta);
 
         Sucursal sucursal = venta.getCaja().getSucursal();
