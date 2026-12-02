@@ -220,9 +220,10 @@ public class WhatsAppServiceImpl implements WhatsAppService {
         LocalDateTime limite = hoy.plusDays(1).atStartOfDay();
         int orden = 0;
         int programados = 0;
-        // Se usa la hora real de ejecución para que el intervalo funcione aunque
-        // el servidor tenga una zona horaria distinta a la configurada para el cron.
-        LocalDateTime base = LocalDateTime.now();
+        // El itinerario debe enviarse a las 08:00. Si el servidor estaba apagado
+        // y la revisión ocurre después, el mensaje queda vencido y se recupera
+        // inmediatamente mediante procesarColaProgramada().
+        LocalDateTime base = hoy.atTime(8, 0);
         for (Persona cobrador : creditoRepository.findCobradoresActivos()) {
             List<ParcialidadCredito> items = parcialidadRepository.findPendientesParaItinerario(cobrador.getIdPersona(), limite);
             if (!items.isEmpty()) {
