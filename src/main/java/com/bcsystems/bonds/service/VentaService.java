@@ -18,6 +18,7 @@ public interface VentaService {
     List<VentaResponse> listarPorCaja(Integer idCaja);
     Page<VentaResponse> listar(Integer idSucursal, Integer idCaja, String estado, String tipoDetalle, LocalDateTime fechaInicio, LocalDateTime fechaFin, Pageable pageable);
     VentaResponse cancelar(Integer id, CancelarVentaRequest request);
+    VentaResponse cancelarPorCredito(Integer id, String motivo);
     CodigoAutorizacionResponse generarCodigo(Integer id);
     VentaResponse solicitarCancelacion(Integer id, String motivo);
     VentaResponse rechazarCancelacion(Integer id);

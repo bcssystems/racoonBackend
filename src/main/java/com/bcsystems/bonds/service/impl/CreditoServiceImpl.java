@@ -9,6 +9,7 @@ import com.bcsystems.bonds.repository.*;
 import com.bcsystems.bonds.service.CreditoService;
 import com.bcsystems.bonds.service.AuditoriaService;
 import com.bcsystems.bonds.service.ScoreCreditoService;
+import com.bcsystems.bonds.service.VentaService;
 import com.bcsystems.bonds.service.WhatsAppService;
 import com.bcsystems.bonds.event.CreditoAsignadoEvent;
 import com.bcsystems.bonds.event.AbonoRegistradoEvent;
@@ -46,6 +47,7 @@ public class CreditoServiceImpl implements CreditoService {
     private final MovimientoCajaRepository movimientoCajaRepository;
     private final ScoreCreditoService scoreCreditoService;
     private final AuditoriaService auditoriaService;
+    private final VentaService ventaService;
     private final ApplicationEventPublisher eventPublisher;
 
     @Override
@@ -373,19 +375,10 @@ public class CreditoServiceImpl implements CreditoService {
         }
 
         Cliente cliente = credito.getCliente();
-        double saldoARevertir = Math.max(0, credito.getSaldoPendiente() == null ? 0 : credito.getSaldoPendiente());
-        cliente.setSaldoActual(Math.max(0, (cliente.getSaldoActual() == null ? 0 : cliente.getSaldoActual()) - saldoARevertir));
-        clienteRepository.save(cliente);
-
-        parcialidadCreditoRepository.findByCreditoIdCreditoOrderByNumeroAsc(idCredito).forEach(parcialidad -> {
-            if (!EstadoParcialidad.PAGADA.name().equals(parcialidad.getEstado())) {
-                parcialidad.setEstado(EstadoParcialidad.CANCELADA.name());
-                parcialidadCreditoRepository.save(parcialidad);
-            }
-        });
-        credito.setEstado(EstadoCredito.CANCELADO);
-        creditoRepository.save(credito);
-
+        if (credito.getVenta() == null) {
+            throw new InvalidEntryException("El credito no tiene una venta asociada");
+        }
+        ventaService.cancelarPorCredito(credito.getVenta().getIdVenta(), motivo.trim());
         Persona usuario = obtenerPersonaActual();
         auditoriaService.registrar("Credito", idCredito, "CANCELACION", usuario.getUsuario(),
                 "Credito cancelado. Motivo: " + motivo.trim());

@@ -436,6 +436,16 @@ public class VentaServiceImpl implements VentaService {
     @Override
     @Transactional
     public VentaResponse cancelar(Integer id, CancelarVentaRequest request) {
+        return cancelarInterna(id, request, false);
+    }
+
+    @Override
+    @Transactional
+    public VentaResponse cancelarPorCredito(Integer id, String motivo) {
+        return cancelarInterna(id, new CancelarVentaRequest(null, motivo), true);
+    }
+
+    private VentaResponse cancelarInterna(Integer id, CancelarVentaRequest request, boolean cancelacionPorCredito) {
         Venta venta = ventaRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Venta no encontrada"));
 
@@ -450,15 +460,15 @@ public class VentaServiceImpl implements VentaService {
                     && (autorizador.getRol().getNombre().equalsIgnoreCase("ADMINISTRADOR")
                         || autorizador.getRol().getNombre().equalsIgnoreCase("SISTEMAS")));
 
-        boolean cancelacionDirecta = venta.getEstado() == EstadoVenta.COMPLETADA && tienePermiso;
+        boolean cancelacionDirecta = venta.getEstado() == EstadoVenta.COMPLETADA && (tienePermiso || cancelacionPorCredito);
         if (!cancelacionDirecta && venta.getEstado() != EstadoVenta.SOLICITADA_CANCELACION) {
             throw new InvalidEntryException("La venta no tiene una solicitud de cancelación pendiente");
         }
-        if (venta.getEstado() == EstadoVenta.COMPLETADA && !tienePermiso) {
+        if (venta.getEstado() == EstadoVenta.COMPLETADA && !tienePermiso && !cancelacionPorCredito) {
             throw new InvalidEntryException("La venta requiere una solicitud de cancelación para autorización");
         }
 
-        if (!tienePermiso) {
+        if (!tienePermiso && !cancelacionPorCredito) {
             if (request == null || request.codigo() == null || request.codigo().isBlank()) {
                 throw new InvalidEntryException("Ingresa el código de autorización del administrador");
             }
@@ -555,10 +565,15 @@ public class VentaServiceImpl implements VentaService {
             creditoRepository.findByVentaIdVenta(id).ifPresent(credito -> {
                 if (credito.getEstado() == EstadoCredito.ACTIVO || credito.getEstado() == EstadoCredito.VENCIDO) {
                     Cliente cliente = credito.getCliente();
-                    double abonado = credito.getMontoOriginal() - credito.getSaldoPendiente();
-                    double reversar = abonado < credito.getMontoOriginal() ? abonado : credito.getMontoOriginal();
+                    double reversar = Math.max(0, credito.getSaldoPendiente());
                     cliente.setSaldoActual(Math.max(0, (cliente.getSaldoActual() != null ? cliente.getSaldoActual() : 0) - reversar));
                     clienteRepository.save(cliente);
+                    parcialidadCreditoRepository.findByCreditoIdCreditoOrderByNumeroAsc(credito.getIdCredito()).forEach(parcialidad -> {
+                        if (!"PAGADA".equals(parcialidad.getEstado())) {
+                            parcialidad.setEstado("CANCELADA");
+                            parcialidadCreditoRepository.save(parcialidad);
+                        }
+                    });
                     credito.setEstado(EstadoCredito.CANCELADO);
                     creditoRepository.save(credito);
                 }
