@@ -7,6 +7,7 @@ import com.bcsystems.bonds.exception.InvalidEntryException;
 import com.bcsystems.bonds.exception.NotFoundException;
 import com.bcsystems.bonds.repository.*;
 import com.bcsystems.bonds.service.CreditoService;
+import com.bcsystems.bonds.service.AuditoriaService;
 import com.bcsystems.bonds.service.ScoreCreditoService;
 import com.bcsystems.bonds.service.WhatsAppService;
 import com.bcsystems.bonds.event.CreditoAsignadoEvent;
@@ -44,6 +45,7 @@ public class CreditoServiceImpl implements CreditoService {
     private final CajaRepository cajaRepository;
     private final MovimientoCajaRepository movimientoCajaRepository;
     private final ScoreCreditoService scoreCreditoService;
+    private final AuditoriaService auditoriaService;
     private final ApplicationEventPublisher eventPublisher;
 
     @Override
@@ -345,6 +347,49 @@ public class CreditoServiceImpl implements CreditoService {
         } else if (anteriorId != null && idPersona == null) {
             eventPublisher.publishEvent(new CreditoAsignadoEvent(idCredito, anteriorId, null));
         }
+    }
+
+    @Override
+    @Transactional
+    public void cancelar(Integer idCredito, String motivo) {
+        Credito credito = creditoRepository.findById(idCredito)
+                .orElseThrow(() -> new NotFoundException("Credito no encontrado"));
+        if (motivo == null || motivo.isBlank()) {
+            throw new InvalidEntryException("Debe indicar un motivo de cancelacion");
+        }
+        if (credito.getEstado() == EstadoCredito.CANCELADO) {
+            throw new InvalidEntryException("El credito ya esta cancelado");
+        }
+        if (credito.getEstado() == EstadoCredito.PAGADO) {
+            throw new InvalidEntryException("No se puede cancelar un credito pagado");
+        }
+        if (credito.getEstado() != EstadoCredito.ACTIVO && credito.getEstado() != EstadoCredito.VENCIDO) {
+            throw new InvalidEntryException("Solo se pueden cancelar creditos activos o vencidos");
+        }
+
+        List<Abono> abonos = abonoRepository.findByCreditoIdCreditoOrderByFechaDesc(idCredito);
+        if (abonos.stream().anyMatch(a -> !Boolean.TRUE.equals(a.getCancelado()))) {
+            throw new InvalidEntryException("No se puede cancelar un credito que tiene abonos aplicados");
+        }
+
+        Cliente cliente = credito.getCliente();
+        double saldoARevertir = Math.max(0, credito.getSaldoPendiente() == null ? 0 : credito.getSaldoPendiente());
+        cliente.setSaldoActual(Math.max(0, (cliente.getSaldoActual() == null ? 0 : cliente.getSaldoActual()) - saldoARevertir));
+        clienteRepository.save(cliente);
+
+        parcialidadCreditoRepository.findByCreditoIdCreditoOrderByNumeroAsc(idCredito).forEach(parcialidad -> {
+            if (!EstadoParcialidad.PAGADA.name().equals(parcialidad.getEstado())) {
+                parcialidad.setEstado(EstadoParcialidad.CANCELADA.name());
+                parcialidadCreditoRepository.save(parcialidad);
+            }
+        });
+        credito.setEstado(EstadoCredito.CANCELADO);
+        creditoRepository.save(credito);
+
+        Persona usuario = obtenerPersonaActual();
+        auditoriaService.registrar("Credito", idCredito, "CANCELACION", usuario.getUsuario(),
+                "Credito cancelado. Motivo: " + motivo.trim());
+        scoreCreditoService.recalcular(cliente);
     }
 
     @Override

@@ -288,11 +288,12 @@ public class DataSeedRunner implements CommandLineRunner {
                 new String[]{"CLIENTES_UBICACION_EDITAR", "Editar ubicación de clientes"},
                 new String[]{"CLIENTES_GEOCODIFICAR", "Geocodificar clientes"}
         ));
-        map.put("CREDITOS", List.of(
-                new String[]{"CREDITOS_VER", "Ver Creditos"},
-                new String[]{"CREDITOS_ABONAR", "Registrar Abonos"},
-                new String[]{"CREDITOS_ASIGNAR", "Asignar cobradores"},
-                new String[]{"CREDITOS_CONDONAR_INTERES", "Condonar intereses"},
+         map.put("CREDITOS", List.of(
+                 new String[]{"CREDITOS_VER", "Ver Creditos"},
+                 new String[]{"CREDITOS_ABONAR", "Registrar Abonos"},
+                 new String[]{"CREDITOS_ASIGNAR", "Asignar cobradores"},
+                 new String[]{"CREDITOS_CANCELAR", "Cancelar Creditos"},
+                 new String[]{"CREDITOS_CONDONAR_INTERES", "Condonar intereses"},
                 new String[]{"CREDITOS_SOLICITAR", "Solicitar crédito"},
                 new String[]{"CREDITOS_SOLICITUDES_VER", "Ver solicitudes de crédito"},
                 new String[]{"CREDITOS_SOLICITUDES_AUTORIZAR", "Autorizar solicitudes de crédito"},

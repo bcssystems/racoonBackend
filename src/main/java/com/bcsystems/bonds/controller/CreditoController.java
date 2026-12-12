@@ -71,6 +71,14 @@ public class CreditoController {
         return ResponseEntity.ok().build();
     }
 
+    @PostMapping("/{id}/cancelar")
+    @PreAuthorize("hasAuthority('CREDITOS_CANCELAR')")
+    public ResponseEntity<Void> cancelar(@PathVariable Integer id,
+                                         @Valid @RequestBody SolicitudCancelacionRequest request) {
+        creditoService.cancelar(id, request.motivo());
+        return ResponseEntity.ok().build();
+    }
+
     @GetMapping("/cobranza/agenda")
     @PreAuthorize("hasAuthority('COBRANZA_VER')")
     public ResponseEntity<Page<CobranzaResponse>> agendaCobranza(
