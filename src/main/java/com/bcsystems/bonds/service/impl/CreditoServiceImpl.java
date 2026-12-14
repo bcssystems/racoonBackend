@@ -380,7 +380,7 @@ public class CreditoServiceImpl implements CreditoService {
         }
         ventaService.cancelarPorCredito(credito.getVenta().getIdVenta(), motivo.trim());
         Persona usuario = obtenerPersonaActual();
-        auditoriaService.registrar("Credito", idCredito, "CANCELACION", usuario.getUsuario(),
+        auditoriaService.registrar("Credito", idCredito, "ACTUALIZACION", usuario.getUsuario(),
                 "Credito cancelado. Motivo: " + motivo.trim());
         scoreCreditoService.recalcular(cliente);
     }
