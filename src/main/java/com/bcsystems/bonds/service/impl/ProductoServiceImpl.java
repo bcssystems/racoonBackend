@@ -493,6 +493,7 @@ public class ProductoServiceImpl implements ProductoService {
         if (request.tipoMovimiento() == TipoMovimiento.TRANSFERENCIA) {
             throw new InvalidEntryException("Las transferencias requieren sucursal origen y destino");
         }
+        validarSucursalDevolucionConsigna(request.idSucursal(), request.observacion());
         if (request.tipoMovimiento() == TipoMovimiento.AJUSTE || request.tipoMovimiento() == TipoMovimiento.CREACION
                 || request.tipoMovimiento() == TipoMovimiento.ACTUALIZACION || request.tipoMovimiento() == TipoMovimiento.RECEPCION
                 || request.tipoMovimiento() == TipoMovimiento.RECEPCION_PEDIDO) {
@@ -690,6 +691,8 @@ public class ProductoServiceImpl implements ProductoService {
     private void aplicarMovimiento(MovimientoStock movimiento) {
         Producto producto = movimiento.getProducto();
         Sucursal sucursal = movimiento.getSucursal();
+        validarSucursalDevolucionConsigna(sucursal != null ? sucursal.getIdSucursal() : null,
+                movimiento.getObservacion());
         int globalAnterior = producto.getStockActual();
         int cantidad = movimiento.getCantidad();
         int sucAnterior = 0;
@@ -727,6 +730,13 @@ public class ProductoServiceImpl implements ProductoService {
         auditoriaService.registrarMovimiento("PRODUCTO", producto.getIdProducto(), movimiento.getTipoMovimiento().name(),
                 obtenerUsuarioActual(), "Movimiento autorizado de " + cantidad + " unidades", movimiento.getReferencia(),
                 cantidad, globalAnterior, globalNuevo);
+    }
+
+    private void validarSucursalDevolucionConsigna(Integer idSucursal, String observacion) {
+        if (observacion != null && observacion.toLowerCase(Locale.ROOT).contains("devolucion de consigna")
+                && idSucursal == null) {
+            throw new InvalidEntryException("Las devoluciones de consignación requieren una sucursal");
+        }
     }
 
     private void validarStockDisponible(Producto producto, Sucursal sucursal, TipoMovimiento tipo, int cantidad) {
