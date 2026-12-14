@@ -20,6 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.text.Normalizer;
 import com.bcsystems.bonds.util.CodigoGeneratorService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -733,7 +734,9 @@ public class ProductoServiceImpl implements ProductoService {
     }
 
     private void validarSucursalDevolucionConsigna(Integer idSucursal, String observacion) {
-        if (observacion != null && observacion.toLowerCase(Locale.ROOT).contains("devolucion de consigna")
+        String observacionNormalizada = observacion == null ? "" : Normalizer.normalize(observacion, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
+        if (observacionNormalizada.contains("devolucion de consigna")
                 && idSucursal == null) {
             throw new InvalidEntryException("Las devoluciones de consignación requieren una sucursal");
         }
