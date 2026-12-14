@@ -27,7 +27,7 @@ public interface InventarioSucursalRepository extends JpaRepository<InventarioSu
     List<InventarioSucursalProjection> findProyeccionPorIds(@Param("idSucursal") Integer idSucursal,
                                                             @Param("ids") java.util.Collection<Integer> ids);
 
-    @Query("SELECT i.sucursal.nombre, COALESCE(SUM(COALESCE(i.producto.costoPromedio, 0) * i.stock), 0) FROM InventarioSucursal i GROUP BY i.sucursal.nombre")
+    @Query("SELECT i.sucursal.nombre, COALESCE(SUM(COALESCE(i.producto.costoPromedio, 0) * i.stock), 0) FROM InventarioSucursal i WHERE i.producto.activo = true GROUP BY i.sucursal.nombre")
     List<Object[]> sumCostoPorSucursal();
 
     @Query("SELECT COALESCE(SUM(i.stock), 0) FROM InventarioSucursal i WHERE i.sucursal.idSucursal = :idSucursal " +
